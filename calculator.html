@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آلة حاسبة - غيداء النجار</title>
+<style>
+* { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+body { background: #0f0f1a; color: white; margin: 0; padding: 20px; }
+header { text-align: center; background: #1a1a2e; padding: 20px; border-bottom: 3px solid #ffcc00; }
+header h1 { color: #ffcc00; margin: 5px; }
+.calculator {
+  max-width: 360px; margin: 30px auto; background: #1e1e2e;
+  padding: 20px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.calculator p { color: #ffcc00; text-align: center; font-size: 13px; letter-spacing: 2px; }
+#display {
+  background: #111; color: white; font-size: 38px; text-align: left;
+  padding: 20px; border-radius: 12px; min-height: 75px; overflow: hidden;
+  direction: ltr;
+}
+.buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 15px; }
+button {
+  padding: 18px; font-size: 20px; border: none; border-radius: 12px;
+  background: #2a2a3d; color: white; cursor: pointer;
+}
+button:hover { background: #3a3a55; }
+.btn-clear { background: #5c1a2a; color: #ff5b7a; }
+.btn-op { background: #4a3a12; color: #ffcc00; }
+.btn-equal { background: #ffcc00; color: #000; grid-column: span 2; font-weight: bold; }
+.btn-zero { grid-column: span 2; }
+.info { max-width: 600px; margin: auto; background: #1a1a2e; padding: 15px; border-radius: 12px; text-align: center; }
+.info b { color: #ffcc00; }
+footer { text-align: center; margin-top: 20px; color: #aaa; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>المهمة 01 - آلة حاسبة تفاعلية</h1>
+<p>الأسبوع 08 — أساسيات JavaScript | غيداء النجار</p>
+</header>
+
+<div class="calculator">
+<p>JAVASCRIPT آلة حاسبة بلغة</p>
+<div id="display">0</div>
+<div class="buttons">
+<button class="btn-clear" onclick="clearAll()">C</button>
+<button class="btn-clear" onclick="backspace()">⌫</button>
+<button class="btn-op" onclick="append('%')">%</button>
+<button class="btn-op" onclick="append('/')">÷</button>
+
+<button onclick="append('7')">7</button>
+<button onclick="append('8')">8</button>
+<button onclick="append('9')">9</button>
+<button class="btn-op" onclick="append('*')">×</button>
+
+<button onclick="append('4')">4</button>
+<button onclick="append('5')">5</button>
+<button onclick="append('6')">6</button>
+<button class="btn-op" onclick="append('-')">−</button>
+
+<button onclick="append('1')">1</button>
+<button onclick="append('2')">2</button>
+<button onclick="append('3')">3</button>
+<button class="btn-op" onclick="append('+')">+</button>
+
+<button class="btn-zero" onclick="append('0')">0</button>
+<button onclick="append('.')">.</button>
+<button class="btn-equal" onclick="calculate()">=</button>
+</div>
+</div>
+
+<div class="info">
+<b>اختصارات لوحة المفاتيح</b><br>
+استخدم <b>0-9</b> لإدخال الأرقام، و <b>+ - * /</b> للعمليات الحسابية، و <b>Enter</b> أو <b>=</b> لحساب النتيجة، و <b>Escape</b> للمسح، و <b>Backspace</b> لحذف آخر رقم.
+</div>
+
+<footer>
+<p>غيداء النجار | الجوال: 0594014430 | البريد: ghydaalnjar1@gmail.com</p>
+<p>جامعة الأقصى - تصميم وإدارة مواقع الإنترنت 1 | <a style="color:#ffcc00" href="https://github.com/ghydaalnjar1-code">GitHub</a></p>
+</footer>
+
+<script>
+let display = document.getElementById('display');
+let current = '0';
+
+function update() { display.textContent = current; }
+
+function append(val) {
+  if (current === '0' && val !== '.') current = '';
+  // منع تكرار العمليات
+  let last = current.slice(-1);
+  if (['+','-','*','/','%','.'].includes(val) && ['+','-','*','/','%','.'].includes(last)) {
+    current = current.slice(0, -1) + val;
+  } else {
+    current += val;
+  }
+  update();
+}
+
+function clearAll() { current = '0'; update(); }
+
+function backspace() {
+  current = current.slice(0, -1);
+  if (current === '') current = '0';
+  update();
+}
+
+function calculate() {
+  try {
+    let expr = current.replace(/÷/g, '/').replace(/×/g, '*');
+    let result = eval(expr);
+    current = String(result);
+  } catch(e) {
+    current = 'خطأ';
+    setTimeout(() => { current = '0'; update(); }, 1000);
+  }
+  update();
+}
+
+// لوحة المفاتيح
+document.addEventListener('keydown', function(e) {
+  if (e.key >= '0' && e.key <= '9') append(e.key);
+  else if (['+','-','*','/','%','.'].includes(e.key)) append(e.key);
+  else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calculate(); }
+  else if (e.key === 'Escape') clearAll();
+  else if (e.key === 'Backspace') backspace();
+});
+</script>
+
+</body>
+</html>
